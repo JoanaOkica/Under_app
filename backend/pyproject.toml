@@ -1,0 +1,36 @@
+[project]
+name = "crate-backend"
+version = "0.1.0"
+description = "Crate — discovery platform for music that hasn't broken yet (backend)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6",
+    # numpy is used by the metrics / debias math once implemented (P0-7, A-5).
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# ML/audio deps are deliberately NOT installed in the scaffold — no model weights are
+# downloaded (per the PRD scaffold constraint). Added here so the intent is documented.
+embeddings = [
+    # e.g. a lightweight auto-tagging model + a vector index; pinned when P0-1 lands.
+]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",       # for FastAPI TestClient
+    "ruff>=0.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

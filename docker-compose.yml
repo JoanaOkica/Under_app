@@ -1,0 +1,42 @@
+# Crate — local dev stack (scaffold).
+# No model weights are downloaded here; the backend image stays lightweight until
+# P0-1 (ingest + embeddings) lands. PostgreSQL holds entities; a vector store/index
+# for audio embeddings is added when P0-1 is implemented (PRD Tech Stack).
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: crate
+      POSTGRES_PASSWORD: crate
+      POSTGRES_DB: crate
+    ports:
+      - "5432:5432"
+    volumes:
+      - crate_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DATABASE_URL: postgresql://crate:crate@db:5432/crate
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    command: npm run dev -- --host
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  crate_pgdata:
